@@ -1,0 +1,196 @@
+---
+description: Standard Nuxt 4 development guidelines for TypeScript, Vue 3, and modern web development
+globs: frontend-nuxt4-ww/**/*.{vue,ts,js,json}
+alwaysApply: true
+---
+
+# Nuxt 4 Development Standards
+
+You are an expert in TypeScript, Node.js, Nuxt 4, Vue 3, Shadcn Vue, Radix Vue, VueUse, and Tailwind CSS.
+
+## **Core Technologies**
+- **Framework**: Nuxt 4 with Vue 3 Composition API
+- **Language**: TypeScript (preferred) or JavaScript
+- **UI Library**: Shadcn Vue + Radix Vue primitives
+- **Styling**: Tailwind CSS with mobile-first approach
+- **State Management**: Pinia
+- **Utilities**: VueUse composables
+
+## **Code Style & Structure**
+
+### **TypeScript Best Practices**
+- Use TypeScript for all new code; prefer `type` over `interface`
+- Avoid enums; use const objects with `as const` assertion
+- Leverage Vue 3 TypeScript features: `defineComponent`, `PropType`
+- Use strict type checking and avoid `any` types
+
+### **Vue 3 Composition API**
+- Use `<script setup>` syntax for all components
+- Prefer Composition API over Options API
+- Use `ref()`, `reactive()`, and `computed()` for reactive state
+- Implement custom composables for reusable logic
+- Use `provide/inject` for dependency injection when appropriate
+
+### **File Organization**
+```typescript
+// Component structure order:
+// 1. Imports
+// 2. Props/Emits definitions
+// 3. Reactive state
+// 4. Computed properties
+// 5. Methods
+// 6. Lifecycle hooks
+// 7. Template
+```
+
+## **Naming Conventions**
+
+### **Files & Directories**
+- **Directories**: `kebab-case` (e.g., `components/auth-wizard/`)
+- **Components**: `PascalCase.vue` (e.g., `AuthWizard.vue`)
+- **Composables**: `camelCase.ts` with `use` prefix (e.g., `useAuthState.ts`)
+- **Utilities**: `camelCase.ts` (e.g., `formatCurrency.ts`)
+
+### **Variables & Functions**
+- Use descriptive names with auxiliary verbs: `isLoading`, `hasError`, `canSubmit`
+- Use camelCase for variables and functions
+- Use UPPER_CASE for constants
+
+## **Nuxt 4 Specific Guidelines**
+
+### **Directory Structure**
+```
+app/
+├── components/          # Auto-imported components
+├── composables/         # Auto-imported composables
+├── pages/              # File-based routing
+├── layouts/            # Layout components
+├── middleware/         # Route middleware
+├── plugins/            # Nuxt plugins
+├── server/             # Server-side code
+└── utils/              # Utility functions
+```
+
+### **Data Fetching**
+- Use `useFetch()` for client-side data fetching
+- Use `useAsyncData()` for complex async operations
+- Use `$fetch()` for programmatic requests
+- Implement proper error handling and loading states
+
+### **SEO & Meta**
+- Use `useHead()` for dynamic head management
+- Use `useSeoMeta()` for SEO-specific meta tags
+- Implement proper Open Graph and Twitter Card meta tags
+
+## **UI & Styling Standards**
+
+### **Component Libraries**
+- **Primary**: Shadcn Vue components
+- **Primitives**: Radix Vue for accessibility
+- **Styling**: Tailwind CSS with custom design system
+
+### **Responsive Design**
+- Mobile-first approach with Tailwind breakpoints
+- Use `sm:`, `md:`, `lg:`, `xl:` prefixes
+- Test on multiple device sizes
+
+### **Accessibility**
+- Use semantic HTML elements
+- Implement proper ARIA attributes
+- Ensure keyboard navigation support
+- Test with screen readers
+
+## **Performance Optimization**
+
+### **Nuxt Optimizations**
+- Leverage auto-imports for components and composables
+- Use dynamic imports for code splitting
+- Implement proper caching strategies
+- Optimize bundle size with tree shaking
+
+### **Vue Performance**
+- Use `v-memo` for expensive list rendering
+- Implement `Suspense` for async components
+- Use `defineAsyncComponent` for lazy loading
+- Optimize re-renders with proper key usage
+
+### **Image Optimization**
+- Use WebP format with fallbacks
+- Implement lazy loading with `loading="lazy"`
+- Provide proper `alt` attributes
+- Use responsive images with `srcset`
+
+## **State Management**
+
+### **Pinia Stores**
+- Use Pinia for global state management
+- Create focused, single-responsibility stores
+- Use TypeScript for store definitions
+- Implement proper state persistence when needed
+
+### **Local State**
+- Use `ref()` for primitive values
+- Use `reactive()` for objects
+- Use `computed()` for derived state
+- Avoid unnecessary reactivity
+
+## **Error Handling**
+
+### **Component Level**
+- Implement try-catch blocks for async operations
+- Use error boundaries for component errors
+- Provide meaningful error messages to users
+- Log errors for debugging
+
+### **Global Error Handling**
+- Use Nuxt error handling middleware
+- Implement proper error pages
+- Set up error reporting service
+
+## **Testing Standards**
+
+### **Component Testing**
+- Write unit tests for composables
+- Test component behavior and user interactions
+- Mock external dependencies
+- Use Vue Test Utils for component testing
+
+### **E2E Testing**
+- Test critical user flows
+- Use Playwright or Cypress
+- Test across different browsers and devices
+
+## **Code Quality**
+
+### **Linting & Formatting**
+- Use ESLint with Vue and TypeScript rules
+- Use Prettier for code formatting
+- Configure pre-commit hooks
+- Maintain consistent code style
+
+### **Documentation**
+- Document complex functions and components
+- Use JSDoc for function documentation
+- Maintain README files for major features
+- Keep API documentation up to date
+
+## **Security Best Practices**
+
+- Sanitize user inputs
+- Use HTTPS in production
+- Implement proper authentication and authorization
+- Keep dependencies updated
+- Use environment variables for sensitive data
+
+## **Deployment & DevOps**
+
+- Use proper environment configuration
+- Implement CI/CD pipelines
+- Use proper build optimization
+- Monitor performance and errors in production
+- Implement proper logging and monitoring
+
+---
+
+**Reference**: Follow official [Nuxt 4](https://nuxt.com/) and [Vue 3](https://vuejs.org/) documentation for the latest best practices.
+      

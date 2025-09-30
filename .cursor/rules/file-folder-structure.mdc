@@ -1,0 +1,326 @@
+---
+description: Nuxt 4 file and folder structure guidelines for optimal organization and performance
+globs: frontend-nuxt4-ww/**/*
+alwaysApply: true
+---
+
+# Nuxt 4 File and Folder Structure
+
+## **Core Principle: App-Centric Architecture**
+- **All client-side code** must be organized under the `app/` directory
+- **Server-side code** must be placed in the `server/` directory
+- This separation improves performance, type safety, and build optimization
+
+## **App Directory Structure (Client-Side)**
+
+### **Required App Structure**
+```
+app/
+├── main.vue              # Root component (replaces app.vue)
+├── app.config.ts         # App configuration
+├── error.vue             # Global error page
+├── router.options.ts     # Router configuration
+├── assets/               # Static assets (CSS, images, fonts)
+├── components/           # Vue components
+├── composables/          # Vue composables
+├── layouts/              # Layout components
+├── middleware/           # Route middleware
+├── pages/                # File-based routing
+├── plugins/              # Vue plugins
+└── utils/                # Utility functions
+```
+
+### **App Directory Guidelines**
+
+#### **Components (`app/components/`)**
+- **Organize by feature/domain**: `components/UserProfile/`, `components/Dashboard/`
+- **Use PascalCase** for component directories and files
+- **Index files** for clean imports: `components/Button/index.vue`
+- **Shared components** in `components/ui/` or `components/common/`
+
+```typescript
+// ✅ DO: Feature-based organization
+app/components/
+├── ui/                   # Reusable UI components
+│   ├── Button/
+│   ├── Modal/
+│   └── Input/
+├── UserProfile/          # Feature-specific components
+│   ├── UserAvatar.vue
+│   ├── UserSettings.vue
+│   └── index.ts
+└── Dashboard/            # Another feature
+    ├── StatsCard.vue
+    └── Chart.vue
+
+// ❌ DON'T: Flat structure
+app/components/
+├── UserAvatar.vue
+├── UserSettings.vue
+├── StatsCard.vue
+└── Chart.vue
+```
+
+#### **Pages (`app/pages/`)**
+- **File-based routing** with automatic route generation
+- **Nested routes** using folders with `index.vue`
+- **Dynamic routes** using `[param].vue` syntax
+- **Route groups** using `(group)` folders
+
+```typescript
+// ✅ DO: Proper page structure
+app/pages/
+├── index.vue             # / route
+├── about.vue             # /about route
+├── users/
+│   ├── index.vue         # /users route
+│   ├── [id].vue          # /users/[id] route
+│   └── [id]/
+│       └── edit.vue      # /users/[id]/edit route
+├── (dashboard)/          # Route group
+│   ├── dashboard.vue     # /dashboard route
+│   └── settings.vue      # /settings route
+└── [...slug].vue         # Catch-all route
+```
+
+#### **Composables (`app/composables/`)**
+- **Auto-imported** functions for Vue composition API
+- **Use `use` prefix** for composable names
+- **Type-safe** with TypeScript
+
+```typescript
+// ✅ DO: Proper composable structure
+app/composables/
+├── useAuth.ts            # Authentication logic
+├── useApi.ts             # API calls
+├── useLocalStorage.ts    # Local storage utilities
+└── useUserProfile.ts     # User profile management
+
+// Example composable
+export const useAuth = () => {
+  const user = ref(null)
+  const login = async (credentials) => { /* ... */ }
+  return { user, login }
+}
+```
+
+#### **Layouts (`app/layouts/`)**
+- **Default layout** as `default.vue`
+- **Named layouts** for specific pages
+- **Nested layouts** supported
+
+```typescript
+// ✅ DO: Layout structure
+app/layouts/
+├── default.vue           # Default layout
+├── admin.vue             # Admin layout
+├── auth.vue              # Authentication layout
+└── minimal.vue           # Minimal layout
+```
+
+#### **Middleware (`app/middleware/`)**
+- **Global middleware** runs on every route
+- **Route middleware** runs on specific routes
+- **Use descriptive names** with `-` separator
+
+```typescript
+// ✅ DO: Middleware structure
+app/middleware/
+├── auth.global.ts        # Global auth check
+├── admin.ts              # Admin-only routes
+├── guest.ts              # Guest-only routes
+└── maintenance.ts        # Maintenance mode
+```
+
+#### **Plugins (`app/plugins/`)**
+- **Auto-registered** on app initialization
+- **Client-only** or **server-only** with `.client.ts` or `.server.ts`
+- **Order matters** - use numeric prefixes if needed
+
+```typescript
+// ✅ DO: Plugin structure
+app/plugins/
+├── 01.pinia.client.ts    # State management
+├── 02.i18n.client.ts     # Internationalization
+├── 03.analytics.client.ts # Analytics
+└── api.server.ts         # Server-side API setup
+```
+
+#### **Utils (`app/utils/`)**
+- **Pure functions** and utilities
+- **Auto-imported** across the app
+- **Type-safe** with TypeScript
+
+```typescript
+// ✅ DO: Utils structure
+app/utils/
+├── formatters.ts         # Data formatting
+├── validators.ts         # Input validation
+├── constants.ts          # App constants
+└── helpers.ts            # General helpers
+```
+
+#### **Assets (`app/assets/`)**
+- **Static assets** that need processing
+- **CSS, images, fonts** that require build-time optimization
+- **Use `public/`** for assets that don't need processing
+
+```typescript
+// ✅ DO: Asset organization
+app/assets/
+├── css/
+│   ├── main.css
+│   └── components/
+├── images/
+│   ├── icons/
+│   └── illustrations/
+└── fonts/
+    └── custom-font.woff2
+```
+
+## **Server Directory Structure (Server-Side)**
+
+### **Server Organization**
+```
+server/
+├── api/                  # API routes
+├── middleware/           # Server middleware
+├── routes/               # Custom server routes
+└── utils/                # Server utilities
+```
+
+#### **API Routes (`server/api/`)**
+- **File-based API** with automatic route generation
+- **RESTful conventions** for route naming
+- **Type-safe** with TypeScript
+
+```typescript
+// ✅ DO: API structure
+server/api/
+├── users/
+│   ├── index.get.ts      # GET /api/users
+│   ├── index.post.ts     # POST /api/users
+│   └── [id]/
+│       ├── index.get.ts  # GET /api/users/[id]
+│       ├── index.put.ts  # PUT /api/users/[id]
+│       └── index.delete.ts # DELETE /api/users/[id]
+├── auth/
+│   ├── login.post.ts     # POST /api/auth/login
+│   └── logout.post.ts    # POST /api/auth/logout
+└── health.get.ts         # GET /api/health
+```
+
+## **Root Level Structure**
+
+### **Configuration Files**
+```
+project-root/
+├── nuxt.config.ts        # Main configuration
+├── app.config.ts         # App-specific config (if not in app/)
+├── tailwind.config.js    # Tailwind CSS config
+├── tsconfig.json         # TypeScript config
+├── package.json          # Dependencies
+└── .env                  # Environment variables
+```
+
+### **Additional Directories**
+```
+project-root/
+├── .nuxt/                # Build output (auto-generated)
+├── .output/              # Production build (auto-generated)
+├── public/               # Static assets (served as-is)
+├── content/              # Content files (if using @nuxt/content)
+├── layers/               # Nuxt layers
+├── modules/              # Custom Nuxt modules
+└── types/                # Global TypeScript types
+```
+
+## **File Naming Conventions**
+
+### **Component Files**
+- **PascalCase** for component files: `UserProfile.vue`
+- **kebab-case** for directories: `user-profile/`
+- **Index files** for clean imports: `index.vue`
+
+### **Composable Files**
+- **camelCase** with `use` prefix: `useAuth.ts`
+- **Descriptive names**: `useUserProfile.ts`
+
+### **Page Files**
+- **kebab-case** for file names: `user-profile.vue`
+- **Special files**: `index.vue`, `[...slug].vue`, `[id].vue`
+
+### **API Files**
+- **HTTP method suffix**: `users.get.ts`, `users.post.ts`
+- **kebab-case** for route names: `user-profile.get.ts`
+
+## **Import Guidelines**
+
+### **Auto-imports**
+- **Components**: Automatically imported from `app/components/`
+- **Composables**: Automatically imported from `app/composables/`
+- **Utils**: Automatically imported from `app/utils/`
+
+### **Manual Imports**
+```typescript
+// ✅ DO: Use auto-imports when possible
+// No need to import - auto-imported
+const { data } = await useFetch('/api/users')
+
+// ✅ DO: Manual imports for external libraries
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+```
+
+## **Performance Considerations**
+
+### **Code Splitting**
+- **Route-based splitting** happens automatically
+- **Component lazy loading** with `defineAsyncComponent`
+- **Composable tree-shaking** for unused functions
+
+### **Asset Optimization**
+- **Images** in `app/assets/` are optimized
+- **Static assets** in `public/` are served as-is
+- **CSS** is automatically processed and optimized
+
+## **Migration from Nuxt 3**
+
+### **Key Changes**
+1. **Move client code** from root to `app/` directory
+2. **Update imports** to use new structure
+3. **Rename `app.vue`** to `app/main.vue`
+4. **Update configuration** for new structure
+
+### **Migration Checklist**
+- [ ] Move components to `app/components/`
+- [ ] Move pages to `app/pages/`
+- [ ] Move composables to `app/composables/`
+- [ ] Move layouts to `app/layouts/`
+- [ ] Move middleware to `app/middleware/`
+- [ ] Move plugins to `app/plugins/`
+- [ ] Move utils to `app/utils/`
+- [ ] Move assets to `app/assets/`
+- [ ] Update server code in `server/` directory
+- [ ] Update configuration files
+- [ ] Test all routes and functionality
+
+## **Best Practices**
+
+### **Organization**
+- **Group by feature** rather than file type
+- **Use consistent naming** conventions
+- **Keep related files** together
+- **Document complex structures**
+
+### **Performance**
+- **Lazy load** heavy components
+- **Optimize images** and assets
+- **Use composables** for reusable logic
+- **Minimize bundle size** with tree-shaking
+
+### **Maintainability**
+- **Clear separation** between client and server code
+- **Consistent file structure** across the project
+- **Type safety** with TypeScript
+- **Documentation** for complex features

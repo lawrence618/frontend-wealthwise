@@ -1,0 +1,291 @@
+---
+description: Vue 3 + Nuxt 4 + TypeScript development standards and best practices
+globs: **/*.vue, **/*.ts, **/*.js, **/composables/**/*, **/components/**/*
+alwaysApply: true
+---
+
+# Vue 3 + Nuxt 4 + TypeScript Standards
+
+## **Core Technologies**
+- **Vue 3** with Composition API and `<script setup>` syntax
+- **Nuxt 4** with file-based routing and auto-imports
+- **TypeScript** for type safety and better DX
+- **Tailwind CSS** for styling with mobile-first approach
+- **Shadcn Vue + Radix Vue** for accessible UI components
+- **VueUse** for composables and utilities
+- **Pinia** for state management
+
+## **Code Style & Structure**
+
+### **File Organization**
+```typescript
+// ✅ DO: Structure files in this order
+// 1. Imports
+// 2. Type definitions
+// 3. Component definition
+// 4. Composables
+// 5. Helpers/utilities
+// 6. Static content
+```
+
+### **Naming Conventions**
+- **Directories**: `kebab-case` (e.g., `auth-wizard/`)
+- **Components**: `PascalCase` (e.g., `AuthWizard.vue`)
+- **Composables**: `camelCase` with `use` prefix (e.g., `useAuthState.ts`)
+- **Variables**: `camelCase` with descriptive names (e.g., `isLoading`, `hasError`)
+
+### **TypeScript Usage**
+```typescript
+// ✅ DO: Use types over interfaces
+type User = {
+  id: string
+  email: string
+  name: string
+}
+
+// ✅ DO: Use const objects instead of enums
+const UserRole = {
+  ADMIN: 'admin',
+  USER: 'user',
+  GUEST: 'guest'
+} as const
+
+// ❌ DON'T: Use enums
+enum UserRole {
+  ADMIN = 'admin',
+  USER = 'user'
+}
+```
+
+## **Vue 3 Best Practices**
+
+### **Composition API with `<script setup>`**
+```vue
+<!-- ✅ DO: Use script setup syntax -->
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+
+const count = ref(0)
+const doubleCount = computed(() => count.value * 2)
+
+const increment = () => {
+  count.value++
+}
+
+onMounted(() => {
+  console.log('Component mounted')
+})
+</script>
+
+<template>
+  <div>
+    <p>Count: {{ count }}</p>
+    <p>Double: {{ doubleCount }}</p>
+    <button @click="increment">Increment</button>
+  </div>
+</template>
+```
+
+### **Reactive State Management**
+```typescript
+// ✅ DO: Use ref for primitives
+const isLoading = ref(false)
+const error = ref<string | null>(null)
+
+// ✅ DO: Use reactive for objects
+const user = reactive({
+  id: '',
+  email: '',
+  name: ''
+})
+
+// ✅ DO: Use computed for derived state
+const isLoggedIn = computed(() => !!user.id)
+```
+
+## **Nuxt 4 Specific Guidelines**
+
+### **Directory Structure**
+```
+app/
+├── components/          # Auto-imported components
+├── composables/         # Auto-imported composables
+├── pages/              # File-based routing
+├── layouts/            # Layout components
+├── middleware/         # Route middleware
+├── plugins/            # Nuxt plugins
+├── server/             # Server-side code
+└── utils/              # Utility functions
+```
+
+### **Data Fetching**
+```typescript
+// ✅ DO: Use Nuxt's data fetching composables
+const { data: users, pending, error } = await useFetch('/api/users')
+
+// ✅ DO: Use useAsyncData for complex data fetching
+const { data: userProfile } = await useAsyncData('user-profile', () => 
+  $fetch('/api/user/profile')
+)
+```
+
+### **SEO & Meta Management**
+```typescript
+// ✅ DO: Use Nuxt's SEO composables
+useHead({
+  title: 'Page Title',
+  meta: [
+    { name: 'description', content: 'Page description' }
+  ]
+})
+
+// ✅ DO: Use useSeoMeta for structured meta
+useSeoMeta({
+  title: 'Page Title',
+  ogTitle: 'Page Title',
+  description: 'Page description',
+  ogDescription: 'Page description'
+})
+```
+
+## **UI & Styling**
+
+### **Component Usage**
+```vue
+<!-- ✅ DO: Use Shadcn Vue components -->
+<template>
+  <Button variant="default" size="lg">
+    Click me
+  </Button>
+  
+  <Card>
+    <CardHeader>
+      <CardTitle>Title</CardTitle>
+    </CardHeader>
+    <CardContent>
+      Content here
+    </CardContent>
+  </Card>
+</template>
+```
+
+### **Tailwind CSS Patterns**
+```vue
+<!-- ✅ DO: Mobile-first responsive design -->
+<template>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="p-4 bg-white rounded-lg shadow-sm">
+      Content
+    </div>
+  </div>
+</template>
+```
+
+## **Performance Optimization**
+
+### **Code Splitting & Lazy Loading**
+```typescript
+// ✅ DO: Lazy load components
+const LazyComponent = defineAsyncComponent(() => import('./HeavyComponent.vue'))
+
+// ✅ DO: Lazy load routes
+const routes = [
+  {
+    path: '/dashboard',
+    component: () => import('~/pages/dashboard.vue')
+  }
+]
+```
+
+### **Image Optimization**
+```vue
+<!-- ✅ DO: Use Nuxt Image for optimization -->
+<template>
+  <NuxtImg
+    src="/images/hero.jpg"
+    alt="Hero image"
+    width="800"
+    height="600"
+    loading="lazy"
+    format="webp"
+  />
+</template>
+```
+
+## **State Management with Pinia**
+
+```typescript
+// ✅ DO: Use Pinia stores
+export const useAuthStore = defineStore('auth', () => {
+  const user = ref<User | null>(null)
+  const isLoggedIn = computed(() => !!user.value)
+  
+  const login = async (credentials: LoginCredentials) => {
+    // Login logic
+  }
+  
+  const logout = () => {
+    user.value = null
+  }
+  
+  return {
+    user: readonly(user),
+    isLoggedIn,
+    login,
+    logout
+  }
+})
+```
+
+## **Error Handling**
+
+```typescript
+// ✅ DO: Implement proper error handling
+const { data, error, pending } = await useFetch('/api/data', {
+  onResponseError({ response }) {
+    console.error('API Error:', response.status, response.statusText)
+  }
+})
+
+// ✅ DO: Use error boundaries
+<template>
+  <div v-if="error" class="error-message">
+    {{ error.message }}
+  </div>
+  <div v-else-if="pending" class="loading">
+    Loading...
+  </div>
+  <div v-else>
+    {{ data }}
+  </div>
+</template>
+```
+
+## **Testing Patterns**
+
+```typescript
+// ✅ DO: Test composables
+import { useCounter } from '~/composables/useCounter'
+
+describe('useCounter', () => {
+  it('should increment counter', () => {
+    const { count, increment } = useCounter()
+    
+    expect(count.value).toBe(0)
+    increment()
+    expect(count.value).toBe(1)
+  })
+})
+```
+
+## **Key Conventions Summary**
+
+- **Always use `<script setup>`** for component definitions
+- **Prefer Composition API** over Options API
+- **Use TypeScript** for all code with proper typing
+- **Leverage Nuxt's auto-imports** for components and composables
+- **Implement responsive design** with Tailwind CSS
+- **Use Pinia** for complex state management
+- **Optimize for Web Vitals** (LCP, CLS, FID)
+- **Follow Nuxt 4 directory structure** and conventions
+      
