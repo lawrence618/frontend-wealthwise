@@ -1,57 +1,60 @@
 <template>
-  <div class="login-page">
-    <form class="login-form" @submit.prevent="handleLogin">
+  <div class="login-container flex flex-col">
+    <div class="logo-container">
+      <img src="/assets/images/logo.svg" alt="WealthWise Logo" class="logo">
+    </div>
+    <div class="login-card">
+
       <h1 class="login-title">Sign In</h1>
-      <p class="login-subtitle">Welcome back to WealthWise</p>
-      
-      <div class="form-group">
-        <UiInput
-          v-model="form.email"
-          type="email"
-          label="Email"
-          placeholder="Enter your email"
-          :error="errors.email"
-          required
-        />
-      </div>
-      
-      <div class="form-group">
-        <UiInput
-          v-model="form.password"
-          type="password"
-          label="Password"
-          placeholder="Enter your password"
-          :error="errors.password"
-          required
-        />
-      </div>
-      
-      <div class="form-actions">
+      <p class="login-subtitle">Login to continue using this app</p>
+
+      <form @submit.prevent="handleLogin">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <UiInput
+            v-model="form.email"
+            type="email"
+            placeholder=""
+            :error="errors.email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <UiInput
+            v-model="form.password"
+            type="password"
+            placeholder=""
+            :error="errors.password"
+            required
+          />
+          <NuxtLink to="/auth/forgot-password" class="forgot-link">
+            Forgot your password?
+          </NuxtLink>
+        </div>
+
         <UiButton
           type="submit"
-          :loading="isLoading"
-          :disabled="!isFormValid"
-          class="w-full"
+          :disabled="isLoading || !isFormValid"
+          class="w-full login-button"
         >
-          Sign In
+          {{ isLoading ? 'Signing in...' : 'Login' }}
         </UiButton>
+      </form>
+
+      <div class="register-link-container">
+        <span class="register-text">Don't have an account? </span>
+        <NuxtLink to="/register" class="register-link">Register</NuxtLink>
       </div>
-      
-      <div class="login-footer">
-        <p>
-          Don't have an account?
-          <NuxtLink to="/auth/register" class="link">
-            Sign up
-          </NuxtLink>
-        </p>
-      </div>
-    </form>
+    </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 definePageMeta({
-  layout: 'auth'
+  layout: 'auth',
+  middleware: 'guest'
 })
 
 const { login } = useAuth()
@@ -69,41 +72,49 @@ const errors = reactive({
 const isLoading = ref(false)
 
 const isFormValid = computed(() => {
-  return form.email && form.password && !errors.email && !errors.password
+  return form.email && form.password
 })
+
+const isValidEmail = (email: string) => {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  return re.test(email)
+}
 
 const validateForm = () => {
   errors.email = ''
   errors.password = ''
-  
+
   if (!form.email) {
     errors.email = 'Email is required'
   } else if (!isValidEmail(form.email)) {
     errors.email = 'Please enter a valid email'
   }
-  
+
   if (!form.password) {
     errors.password = 'Password is required'
-  } else if (form.password.length < 6) {
-    errors.password = 'Password must be at least 6 characters'
   }
-  
+
   return !errors.email && !errors.password
 }
 
 const handleLogin = async () => {
   if (!validateForm()) return
-  
+
   isLoading.value = true
-  
+
   try {
     await login({
       email: form.email,
       password: form.password
     })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Login failed:', error)
-    // Handle error (show toast, etc.)
+    
+    if (error.data?.message) {
+      errors.email = error.data.message
+    } else {
+      errors.email = 'Login failed. Please try again.'
+    }
   } finally {
     isLoading.value = false
   }
@@ -111,28 +122,38 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
-.login-page {
-  min-height: 100vh;
+.login-container {
+  width: 100%;
   display: flex;
-  align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 1rem;
+  align-items: center;
 }
 
-.login-form {
+.login-card {
   background: white;
-  padding: 2rem;
+  padding: 3rem 2.5rem;
   border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
+}
+
+.logo-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
 }
 
 .login-title {
   font-size: 1.875rem;
-  font-weight: 700;
-  color: #111827;
+  font-weight: 600;
+  color: #000000;
   text-align: center;
   margin-bottom: 0.5rem;
 }
@@ -141,27 +162,81 @@ const handleLogin = async () => {
   color: #6b7280;
   text-align: center;
   margin-bottom: 2rem;
+  font-size: 0.875rem;
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
-.form-actions {
-  margin-bottom: 1.5rem;
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.5rem;
 }
 
-.login-footer {
+.forgot-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #000000;
+  text-decoration: none;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.login-button {
+  margin-top: 1.5rem;
+  width: 100%;
+  background: #000000;
+  color: white;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.9375rem;
+}
+
+.login-button:hover:not(:disabled) {
+  background: #1a1a1a;
+}
+
+.login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-link-container {
+  margin-top: 1.5rem;
   text-align: center;
 }
 
-.link {
-  color: #3b82f6;
+.register-text {
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.register-link {
+  color: #000000;
   text-decoration: none;
   font-weight: 500;
 }
 
-.link:hover {
+.register-link:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .login-card {
+    padding: 2rem 1.5rem;
+    border: none;
+    box-shadow: none;
+  }
 }
 </style>

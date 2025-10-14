@@ -1,21 +1,24 @@
 export const useApi = () => {
-  const baseURL = '/api'
+  const config = useRuntimeConfig()
+  const baseURL = config.public.apiBase
 
   const request = async <T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: any = {}
   ): Promise<T> => {
-    const config = {
+    const requestConfig = {
       baseURL,
+      credentials: 'include' as RequestCredentials,
       ...options,
       headers: {
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
         ...options.headers
       }
     }
 
     try {
-      const response = await $fetch<T>(endpoint, config)
+      const response = await $fetch<T>(endpoint, requestConfig)
       return response
     } catch (error) {
       console.error('API request failed:', error)
@@ -23,24 +26,24 @@ export const useApi = () => {
     }
   }
 
-  const get = <T>(endpoint: string, options?: RequestInit) =>
+  const get = <T>(endpoint: string, options?: any) =>
     request<T>(endpoint, { ...options, method: 'GET' })
 
-  const post = <T>(endpoint: string, data?: Record<string, unknown>, options?: RequestInit) =>
+  const post = <T>(endpoint: string, data?: Record<string, unknown>, options?: any) =>
     request<T>(endpoint, {
       ...options,
       method: 'POST',
-      body: data ? JSON.stringify(data) : undefined
+      body: data
     })
 
-  const put = <T>(endpoint: string, data?: Record<string, unknown>, options?: RequestInit) =>
+  const put = <T>(endpoint: string, data?: Record<string, unknown>, options?: any) =>
     request<T>(endpoint, {
       ...options,
       method: 'PUT',
-      body: data ? JSON.stringify(data) : undefined
+      body: data
     })
 
-  const del = <T>(endpoint: string, options?: RequestInit) =>
+  const del = <T>(endpoint: string, options?: any) =>
     request<T>(endpoint, { ...options, method: 'DELETE' })
 
   return {

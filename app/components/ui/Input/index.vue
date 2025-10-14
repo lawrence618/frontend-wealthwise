@@ -67,7 +67,8 @@ const props = defineProps({
 
 const _emit = defineEmits(['update:modelValue', 'blur', 'focus'])
 
-const inputId = `input-${Math.random().toString(36).substr(2, 9)}`
+// Use useId() for SSR-safe ID generation that's consistent across server/client
+const inputId = useId()
 
 const inputClasses = computed(() => {
   const baseClasses = 'w-full border rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1'
